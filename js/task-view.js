@@ -142,7 +142,7 @@ export function renderTasksPage() {
           <label for="task-search">Search tasks</label>
           <div class="task-search__input">
             <i data-lucide="search" aria-hidden="true"></i>
-            <input id="task-search" type="search" placeholder="Search title, course, or description" value="${escapeHtml(filters.search)}" />
+            <input id="task-search" type="search" aria-label="Search tasks by title, course, or description" placeholder="Search title, course, or description" value="${escapeHtml(filters.search)}" />
           </div>
         </div>
         <div class="task-filter">
@@ -250,8 +250,8 @@ function taskForm(task = null) {
   return `
     <form id="task-form" novalidate>
       <div class="form-field">
-        <label for="task-title">Title <span aria-hidden="true">*</span></label>
-        <input id="task-title" name="title" type="text" maxlength="100" required value="${escapeHtml(task?.title || "")}" aria-describedby="title-error" />
+        <label for="task-title">Task title <span aria-hidden="true">*</span></label>
+                <input id="task-title" name="title" type="text" maxlength="100" required value="${escapeHtml(task?.title || "")}" aria-describedby="title-error" />
         <p class="field-error" id="title-error"></p>
       </div>
       <div class="form-grid">

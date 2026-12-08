@@ -1,7 +1,7 @@
 :root {
   --font-main: "Nunito Sans", sans-serif;
 
-  --color-primary: #7655e8;
+  --color-primary: #6b49da;
   --color-primary-hover: #6240d5;
   --color-primary-light: #f0ebff;
   --color-primary-dark: #35216d;
@@ -16,8 +16,8 @@
   --color-border: #e9e6f0;
 
   --color-text: #25223a;
-  --color-text-secondary: #77718b;
-  --color-text-muted: #9692a4;
+  --color-text-secondary: #625c73;
+  --color-text-muted: #6f6a7d;
 
   --color-success: #047857;
   --color-warning: #b45309;

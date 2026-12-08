@@ -14,7 +14,7 @@ import { renderPlannerPage } from "./planner-view.js";
 import { timeToMinutes } from "./session-manager.js";
 import { initializePreferencesStore, getPreferenceStorageIssue } from "./study-preferences-store.js";
 import { initializeCalendarStore } from "./calendar-import-store.js";
-import { exportBackup, validateBackup, previewBackup, restoreBackup } from "./backup-manager.js";
+import { exportBackup, validateBackup, previewBackup, restoreBackup, resetLocalData } from "./backup-manager.js";
 
 const mainContent = document.querySelector("#main-content");
 
@@ -69,7 +69,7 @@ function renderDashboard() {
           ${upcoming.length ? upcoming.map((task) => `
             <article class="task-row${task.status === "completed" ? " task-row--completed" : ""}">
               <button class="task-check" type="button" data-task-action="toggle-complete" data-task-id="${escapeDashboardText(task.id)}" aria-label="${task.status === "completed" ? "Reopen" : "Complete"} ${escapeDashboardText(task.title)}" aria-pressed="${task.status === "completed"}">
-                <i data-lucide="${task.status === "completed" ? "check-square" : "square"}" aria-hidden="true"></i>
+                <i data-lucide="${task.status === "completed" ? "check" : "square"}" aria-hidden="true"></i>
               </button>
               <div>
                 <p class="task-row__title">${escapeDashboardText(task.title)}</p>
@@ -215,8 +215,10 @@ function handleGlobalActions(event) {
           <div class="modal-actions">
             <button class="button button--secondary" type="button" data-export-backup>Export Backup</button>
             <button class="button button--primary" type="button" data-open-restore>Restore Backup</button>
+            <button class="button button--destructive" type="button" data-open-reset>Reset All Data</button>
           </div>
-          <input id="restore-backup-file" type="file" accept=".json,application/json" hidden />
+          <label class="visually-hidden" for="restore-backup-file">Select a Student Life Planner backup file</label>
+          <input id="restore-backup-file" type="file" aria-label="Select a Student Life Planner backup file" accept=".json,application/json" hidden />
         </section>
         <div class="modal-actions"><button class="button button--secondary" type="button" data-modal-close>Close</button></div>
       `);
@@ -226,6 +228,23 @@ function handleGlobalActions(event) {
       });
       document.querySelector("[data-open-restore]").addEventListener("click", () => {
         document.querySelector("#restore-backup-file").click();
+      });
+      document.querySelector("[data-open-reset]").addEventListener("click", () => {
+        openModal("Reset all data", `
+          <p>This permanently clears all locally stored tasks, study sessions, preferences, imported calendar events, and calendar metadata from this browser. Download a backup first if you may need this data.</p>
+          <div class="modal-actions">
+            <button class="button button--secondary" type="button" data-modal-close>Cancel</button>
+            <button class="button button--destructive" type="button" data-confirm-reset>Reset all data</button>
+          </div>
+        `);
+        document.querySelector("[data-confirm-reset]").addEventListener("click", () => {
+          try {
+            resetLocalData();
+            window.location.reload();
+          } catch (error) {
+            showToast("Could not reset planner data. Check this browser's storage settings and try again.", "error");
+          }
+        });
       });
       document.querySelector("#restore-backup-file").addEventListener("change", async (event) => {
         const file = event.target.files?.[0];

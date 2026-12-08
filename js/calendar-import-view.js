@@ -25,7 +25,7 @@ export function renderConnectedCalendars() {
       <div class="connected-calendars__header">
         <div>
           <h2 id="connected-calendars-heading">Imported Calendars</h2>
-          <p>Local .ics imports — no private feed URLs</p>
+          <p>Local .ics file imports</p>
         </div>
         <button class="button button--secondary" type="button" data-calendar-action="import">
           <i data-lucide="upload"></i>Import Calendar
@@ -38,7 +38,7 @@ export function renderConnectedCalendars() {
               <span class="calendar-source__icon" aria-hidden="true"><i data-lucide="${source.type === "canvas" ? "graduation-cap" : "calendar"}"></i></span>
               <div class="calendar-source__body">
                 <div class="calendar-source__title"><strong>${escapeHtml(source.name)}</strong></div>
-                <p>${source.type === "canvas" ? "Canvas" : "iCalendar"} · ${source.eventCount || 0} events · Imported ${escapeHtml(new Date(source.importedAt).toLocaleDateString())}</p>
+                <p>${source.type === "canvas" ? "Canvas" : "iCalendar"} | ${source.eventCount || 0} events | Imported ${escapeHtml(new Date(source.importedAt).toLocaleDateString())}</p>
               </div>
               <div class="calendar-source__controls">
                 <label class="source-toggle"><input type="checkbox" data-calendar-action="toggle-visible" data-source-id="${escapeHtml(source.id)}" ${source.visible ? "checked" : ""} /> Visible</label>
@@ -92,15 +92,8 @@ function openImportModal(existingId, rerender) {
       <p class="calendar-instructions">Download an .ics file from Canvas or another calendar app, then select it below. Private calendar URLs are not needed.</p>
       <div class="form-grid">
         <div class="form-field">
-          <label for="calendar-import-type">Calendar type</label>
-          <select id="calendar-import-type" name="type">
-            <option value="canvas"${existing?.type === "canvas" ? " selected" : ""}>Canvas Calendar</option>
-            <option value="ical"${existing?.type !== "canvas" ? " selected" : ""}>Other iCalendar</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="calendar-import-name">Display name</label>
-          <input id="calendar-import-name" name="name" maxlength="100" value="${escapeHtml(existing?.name || "")}" placeholder="Canvas — SI 539" />
+          <label for="calendar-import-name">Calendar name</label>
+          <input id="calendar-import-name" name="name" maxlength="100" value="${escapeHtml(existing?.name || "")}" />
         </div>
       </div>
       <div class="form-field">
@@ -153,7 +146,7 @@ function openImportModal(existingId, rerender) {
         });
         if (duplicateSource) {
           parsed = null;
-          document.querySelector("#calendar-import-error").textContent = `This file appears to match ?${duplicateSource.name}?. Use Replace on that calendar to update it.`;
+          document.querySelector("#calendar-import-error").textContent = `This file appears to match "${duplicateSource.name}". Use Replace on that calendar to update it.`;
           return;
         }
       }
@@ -163,7 +156,7 @@ function openImportModal(existingId, rerender) {
       preview.innerHTML = `
         <section class="import-preview" aria-label="Calendar import preview">
           <h3>Import preview</h3>
-          <p><strong>${parsed.events.length}</strong> valid events · <strong>${parsed.skipped}</strong> skipped</p>
+          <p><strong>${parsed.events.length}</strong> valid events | <strong>${parsed.skipped}</strong> skipped</p>
           <p>Date range: ${escapeHtml(range)}</p>
           ${parsed.recurring ? `<p>${parsed.recurring} recurring event source(s); past 90 days and future 365 days are included.</p>` : ""}
           ${parsed.maxExceeded ? "<p>Some expanded recurring events were limited for browser performance.</p>" : ""}
@@ -186,8 +179,8 @@ function openImportModal(existingId, rerender) {
     const result = persistImportedCalendar({
       id: sourceId,
       name: data.name || "Imported Calendar",
-      type: data.type,
-      visible: true,
+      type: existing?.type || "ical",
+      visible: existing?.visible ?? true,
       includeInScheduling: data.includeInScheduling === "on",
       allDayBlocksTime: data.allDayBlocksTime === "on",
     }, sourceEvents);
@@ -252,8 +245,8 @@ export function openExternalEventDetails(event) {
       ${event.location ? `<p><strong>Location:</strong> ${escapeHtml(event.location)}</p>` : ""}
       ${event.description ? `<p>${escapeHtml(event.description)}</p>` : ""}
       ${event.allDay
-        ? `<p><strong>Dates:</strong> ${escapeHtml(event.startDate)} – ${escapeHtml(event.endDate || event.startDate)} (All day)</p>`
-        : `<p><strong>Time:</strong> ${escapeHtml(new Date(event.startAt).toLocaleString())} – ${escapeHtml(new Date(event.endAt).toLocaleString())}</p>`}
+        ? `<p><strong>Dates:</strong> ${escapeHtml(event.startDate)} &ndash; ${escapeHtml(event.endDate || event.startDate)} (All day)</p>`
+        : `<p><strong>Time:</strong> ${escapeHtml(new Date(event.startAt).toLocaleString())} &ndash; ${escapeHtml(new Date(event.endAt).toLocaleString())}</p>`}
       ${event.externalUrl ? `<p><a class="text-button" href="${escapeHtml(event.externalUrl)}" target="_blank" rel="noopener noreferrer">Open original event</a></p>` : ""}
       <p class="read-only-note">Read-only imported event</p>
     </div>
@@ -272,7 +265,7 @@ function openCreateTaskFromImportedEvent(event, source) {
   openModal("Create task from event", `
     <p>Create a task from <strong>${escapeHtml(event.title)}</strong>? Review it before saving.</p>
     <form id="imported-task-form" novalidate>
-      <div class="form-field"><label for="imported-task-title">Title</label><input id="imported-task-title" name="title" maxlength="100" value="${escapeHtml(event.title)}" /></div>
+      <div class="form-field"><label for="imported-task-title">Title</label><input id="imported-task-title" name="title" aria-label="Task title" maxlength="100" value="${escapeHtml(event.title)}" /></div>
       <div class="form-field"><label for="imported-task-description">Description</label><textarea id="imported-task-description" name="description" rows="3">${escapeHtml(event.description || "")}</textarea></div>
       <div class="form-field"><label for="imported-task-due">Due date</label><input id="imported-task-due" name="dueDate" type="date" value="${escapeHtml(event.allDay ? event.startDate : event.startAt.slice(0, 10))}" /></div>
       <p class="field-error" id="imported-task-error"></p>

@@ -133,7 +133,14 @@
 
 .button--destructive {
   background: #fff1f2;
-  color: var(--color-danger);
+  color: #9f1239;
+}
+
+.button:disabled,
+.icon-button:disabled {
+  background: #eceaf1;
+  border-color: #d0ccd8;
+  color: #575365;
 }
 
 .button--destructive:hover {
@@ -236,16 +243,19 @@
 .badge--high {
   background: #ffe4e6;
   color: #9f1239;
+  border: 1px solid #fecdd3;
 }
 
 .badge--medium {
   background: #ffedd5;
   color: #9a3412;
+  border: 1px solid #fed7aa;
 }
 
 .badge--low {
   background: #dbeafe;
   color: #1e40af;
+  border: 1px solid #bfdbfe;
 }
 
 .badge--completed,
@@ -314,10 +324,10 @@
   height: 28px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
+  background: transparent;
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 
@@ -653,7 +663,7 @@
   place-items: center;
   border-radius: 999px;
   background: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
   font-size: 11px;
   font-weight: 800;
 }
@@ -677,7 +687,6 @@
 
 .task-management-card--completed {
   background: #fbfcfb;
-  opacity: 0.78;
 }
 
 .task-management-card--completed h3 {
@@ -1636,7 +1645,7 @@
   place-items: center;
   border-radius: var(--radius-md);
   background: #e0f2fe;
-  color: var(--color-info);
+  color: #1e40af;
 }
 
 .calendar-source__icon svg {

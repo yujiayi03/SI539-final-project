@@ -142,9 +142,9 @@ function renderSuggestions() {
                   ${task?.course || proposal.course ? `<p class="suggestion-card__course">${escapeHtml(task?.course || proposal.course)}</p>` : ""}
                   <p class="suggestion-card__time">
                     <i data-lucide="calendar" aria-hidden="true"></i>${escapeHtml(formatDate(proposal.date))}
-                    <span>·</span>
-                    ${escapeHtml(formatTime(proposal.startTime))}�?{escapeHtml(formatTime(proposal.endTime))}
-                    <span>·</span>${proposal.durationMinutes} min
+                    <span>|</span>
+                    ${escapeHtml(formatTime(proposal.startTime))} &ndash; ${escapeHtml(formatTime(proposal.endTime))}
+                                        <span>|</span>${proposal.durationMinutes} min
                   </p>
                   ${proposal.dueDate ? `<p class="suggestion-card__deadline">Deadline: ${escapeHtml(formatDate(proposal.dueDate))}</p>` : "<p>No deadline</p>"}
                   <p class="suggestion-card__explanation">${escapeHtml(proposal.explanation)}</p>

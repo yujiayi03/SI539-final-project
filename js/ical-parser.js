@@ -89,7 +89,7 @@ export function parseIcsFile(text, sourceId) {
         end: originalEnd,
         allDay,
         modified,
-        timeZone: timeZoneFor(dtstart),
+        timeZone: timeZoneFor(vevent.getFirstProperty("dtstart")),
       });
       if (record) normalized.push(record);
       else skipped += 1;
@@ -123,6 +123,7 @@ export function parseIcsFile(text, sourceId) {
           end: occurrenceEnd,
           allDay,
           modified,
+          timeZone: timeZoneFor(vevent.getFirstProperty("dtstart")),
         });
         if (record) normalized.push(record);
         else skipped += 1;
@@ -176,7 +177,7 @@ function formatDate(date) {
 }
 
 function timeZoneFor(property) {
-  return property.getParameter("tzid") || (property.getFirstValue()?.zone?.tzid === "UTC" ? "UTC" : null);
+  return property?.getParameter("tzid") || (property?.getFirstValue()?.zone?.tzid === "UTC" ? "UTC" : null);
 }
 
 function normalizeException(original, event) {

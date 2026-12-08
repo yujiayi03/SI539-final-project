@@ -1,15 +1,23 @@
 export const BACKUP_SCHEMA_VERSION = 1;
 
+const STORAGE_KEYS = {
+  tasks: "student-life-planner.tasks.v1",
+  sessions: "student-life-planner.sessions.v1",
+  preferences: "student-life-planner.preferences.v1",
+  externalEvents: "student-life-planner.external-events.v1",
+  calendarImports: "student-life-planner.calendar-imports.v1",
+};
+
+export function resetLocalData() {
+  for (const key of Object.values(STORAGE_KEYS)) {
+    localStorage.removeItem(`${key}.corrupt-backup`);
+    localStorage.removeItem(key);
+  }
+}
+
 export function createBackup() {
-  const keys = {
-    tasks: "student-life-planner.tasks.v1",
-    sessions: "student-life-planner.sessions.v1",
-    preferences: "student-life-planner.preferences.v1",
-    externalEvents: "student-life-planner.external-events.v1",
-    calendarImports: "student-life-planner.calendar-imports.v1",
-  };
   const data = {};
-  Object.entries(keys).forEach(([name, key]) => {
+  Object.entries(STORAGE_KEYS).forEach(([name, key]) => {
     const raw = localStorage.getItem(key);
     if (!raw) {
       data[name] = name === "preferences" ? {} : [];
@@ -106,15 +114,8 @@ export function restoreBackup(value) {
   if (!value.data.calendarImports.every(validCalendarImport)) return { ok: false, errors: { calendarImports: "The backup contains an invalid calendar source." } };
   if (!value.data.externalEvents.every(validExternalEvent)) return { ok: false, errors: { externalEvents: "The backup contains an invalid external event." } };
 
-  const keys = {
-    tasks: "student-life-planner.tasks.v1",
-    sessions: "student-life-planner.sessions.v1",
-    preferences: "student-life-planner.preferences.v1",
-    externalEvents: "student-life-planner.external-events.v1",
-    calendarImports: "student-life-planner.calendar-imports.v1",
-  };
-  const encoded = Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, JSON.stringify(value.data[name])]));
-  const previous = Object.fromEntries(Object.values(keys).map((key) => [key, localStorage.getItem(key)]));
+  const encoded = Object.fromEntries(Object.entries(STORAGE_KEYS).map(([name, key]) => [key, JSON.stringify(value.data[name])]));
+  const previous = Object.fromEntries(Object.values(STORAGE_KEYS).map((key) => [key, localStorage.getItem(key)]));
 
   try {
     Object.entries(encoded).forEach(([key, content]) => localStorage.setItem(key, content));

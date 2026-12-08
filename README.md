@@ -41,7 +41,9 @@ The Smart Study Assistant now provides rule-based weekly scheduling, persistent 
 
 ## Phase 5 scope
 
-The application supports browser-only `.ics` imports, imported-calendar management, read-only event display, scheduling participation, `.ics` study-session export, and JSON backup/restore. All data stays in browser LocalStorage.
+Use **Import Calendar** to upload an `.ics` file from Canvas or another calendar app. Imported events are read-only and can be included when generating study plans. Click a study session you created to edit it. You can also export study sessions as `.ics` files.
+
+**Settings** lets you export or restore a JSON backup, or select **Reset All Data** to clear planner data from the current browser after confirming. Export a backup first if you want to keep a copy.
 
 ### Run locally
 

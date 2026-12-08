@@ -483,7 +483,7 @@ function bindSessionDragging() {
       grabOffsetY: event.clientY - sessionButton.getBoundingClientRect().top,
       moved: false,
     };
-    try { calendar.setPointerCapture(event.pointerId); } catch (error) {}
+    sessionButton.setPointerCapture(event.pointerId);
   }, { signal });
 
   calendar.addEventListener("pointermove", (event) => {

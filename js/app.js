@@ -218,7 +218,7 @@ function handleGlobalActions(event) {
             <button class="button button--destructive" type="button" data-open-reset>Reset All Data</button>
           </div>
           <label class="visually-hidden" for="restore-backup-file">Select a Student Life Planner backup file</label>
-          <input id="restore-backup-file" type="file" aria-label="Select a Student Life Planner backup file" accept=".json,application/json" hidden />
+          <input id="restore-backup-file" type="file" aria-label="Select a Student Life Planner backup file" accept=".json,application/json" hidden>
         </section>
         <div class="modal-actions"><button class="button button--secondary" type="button" data-modal-close>Close</button></div>
       `);

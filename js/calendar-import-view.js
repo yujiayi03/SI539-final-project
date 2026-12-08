@@ -41,8 +41,8 @@ export function renderConnectedCalendars() {
                 <p>${source.type === "canvas" ? "Canvas" : "iCalendar"} | ${source.eventCount || 0} events | Imported ${escapeHtml(new Date(source.importedAt).toLocaleDateString())}</p>
               </div>
               <div class="calendar-source__controls">
-                <label class="source-toggle"><input type="checkbox" data-calendar-action="toggle-visible" data-source-id="${escapeHtml(source.id)}" ${source.visible ? "checked" : ""} /> Visible</label>
-                <label class="source-toggle"><input type="checkbox" data-calendar-action="toggle-scheduling" data-source-id="${escapeHtml(source.id)}" ${source.includeInScheduling ? "checked" : ""} /> Schedule around</label>
+                <label class="source-toggle"><input type="checkbox" data-calendar-action="toggle-visible" data-source-id="${escapeHtml(source.id)}" ${source.visible ? "checked" : ""}> Visible</label>
+                <label class="source-toggle"><input type="checkbox" data-calendar-action="toggle-scheduling" data-source-id="${escapeHtml(source.id)}" ${source.includeInScheduling ? "checked" : ""}> Schedule around</label>
                 <button class="icon-button" type="button" data-calendar-action="replace" data-source-id="${escapeHtml(source.id)}" aria-label="Replace ${escapeHtml(source.name)}">
                   <i data-lucide="refresh-cw"></i>
                 </button>
@@ -93,16 +93,16 @@ function openImportModal(existingId, rerender) {
       <div class="form-grid">
         <div class="form-field">
           <label for="calendar-import-name">Calendar name</label>
-          <input id="calendar-import-name" name="name" maxlength="100" value="${escapeHtml(existing?.name || "")}" />
+          <input id="calendar-import-name" name="name" maxlength="100" value="${escapeHtml(existing?.name || "")}">
         </div>
       </div>
       <div class="form-field">
         <label for="calendar-import-file">ICS file</label>
-        <input id="calendar-import-file" name="file" type="file" accept=".ics,text/calendar" />
+        <input id="calendar-import-file" name="file" type="file" accept=".ics,text/calendar">
         <p class="field-error" id="calendar-import-error"></p>
       </div>
-      <label class="source-toggle"><input type="checkbox" name="includeInScheduling" ${existing?.includeInScheduling !== false ? "checked" : ""} /> Consider for scheduling</label>
-      <label class="source-toggle"><input type="checkbox" name="allDayBlocksTime" ${existing?.allDayBlocksTime ? "checked" : ""} /> All-day events block study time</label>
+      <label class="source-toggle"><input type="checkbox" name="includeInScheduling" ${existing?.includeInScheduling !== false ? "checked" : ""}> Consider for scheduling</label>
+      <label class="source-toggle"><input type="checkbox" name="allDayBlocksTime" ${existing?.allDayBlocksTime ? "checked" : ""}> All-day events block study time</label>
       <div id="calendar-import-preview" aria-live="polite"></div>
       <div class="modal-actions">
         <button class="button button--secondary" type="button" data-modal-close>Cancel</button>
@@ -199,10 +199,10 @@ function openEditCalendar(sourceId, rerender) {
   if (!source) return;
   openModal("Calendar settings", `
     <form id="calendar-settings-form" novalidate>
-      <div class="form-field"><label for="calendar-edit-name">Display name</label><input id="calendar-edit-name" name="name" maxlength="100" value="${escapeHtml(source.name)}" /></div>
-      <label class="source-toggle"><input type="checkbox" name="visible" ${source.visible ? "checked" : ""} /> Visible in planner</label>
-      <label class="source-toggle"><input type="checkbox" name="includeInScheduling" ${source.includeInScheduling ? "checked" : ""} /> Consider for scheduling</label>
-      <label class="source-toggle"><input type="checkbox" name="allDayBlocksTime" ${source.allDayBlocksTime ? "checked" : ""} /> All-day events block study time</label>
+      <div class="form-field"><label for="calendar-edit-name">Display name</label><input id="calendar-edit-name" name="name" maxlength="100" value="${escapeHtml(source.name)}"></div>
+      <label class="source-toggle"><input type="checkbox" name="visible" ${source.visible ? "checked" : ""}> Visible in planner</label>
+      <label class="source-toggle"><input type="checkbox" name="includeInScheduling" ${source.includeInScheduling ? "checked" : ""}> Consider for scheduling</label>
+      <label class="source-toggle"><input type="checkbox" name="allDayBlocksTime" ${source.allDayBlocksTime ? "checked" : ""}> All-day events block study time</label>
       <div class="modal-actions"><button class="button button--secondary" type="button" data-modal-close>Cancel</button><button class="button button--primary" type="submit">Save settings</button></div>
     </form>
   `);
@@ -265,9 +265,9 @@ function openCreateTaskFromImportedEvent(event, source) {
   openModal("Create task from event", `
     <p>Create a task from <strong>${escapeHtml(event.title)}</strong>? Review it before saving.</p>
     <form id="imported-task-form" novalidate>
-      <div class="form-field"><label for="imported-task-title">Title</label><input id="imported-task-title" name="title" aria-label="Task title" maxlength="100" value="${escapeHtml(event.title)}" /></div>
+      <div class="form-field"><label for="imported-task-title">Title</label><input id="imported-task-title" name="title" aria-label="Task title" maxlength="100" value="${escapeHtml(event.title)}"></div>
       <div class="form-field"><label for="imported-task-description">Description</label><textarea id="imported-task-description" name="description" rows="3">${escapeHtml(event.description || "")}</textarea></div>
-      <div class="form-field"><label for="imported-task-due">Due date</label><input id="imported-task-due" name="dueDate" type="date" value="${escapeHtml(event.allDay ? event.startDate : event.startAt.slice(0, 10))}" /></div>
+      <div class="form-field"><label for="imported-task-due">Due date</label><input id="imported-task-due" name="dueDate" type="date" value="${escapeHtml(event.allDay ? event.startDate : event.startAt.slice(0, 10))}"></div>
       <p class="field-error" id="imported-task-error"></p>
       <div class="modal-actions"><button class="button button--secondary" type="button" data-modal-close>Cancel</button><button class="button button--primary" type="submit">Create Task</button></div>
     </form>

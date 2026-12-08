@@ -352,14 +352,14 @@ export function openPreferences() {
             <fieldset class="availability-row">
               <legend>${label}</legend>
               <label class="availability-toggle">
-                <input type="checkbox" name="${key}-enabled" ${day.enabled ? "checked" : ""} />
+                <input type="checkbox" name="${key}-enabled" ${day.enabled ? "checked" : ""}>
                 Available
               </label>
               <label>Start
-                <input type="time" name="${key}-start" value="${escapeHtml(day.startTime)}" />
+                <input type="time" name="${key}-start" value="${escapeHtml(day.startTime)}">
               </label>
               <label>End
-                <input type="time" name="${key}-end" value="${escapeHtml(day.endTime)}" />
+                <input type="time" name="${key}-end" value="${escapeHtml(day.endTime)}">
               </label>
               <p class="field-error" id="${key}-error"></p>
             </fieldset>
@@ -382,7 +382,7 @@ export function openPreferences() {
       </div>
       <div class="form-field">
         <label for="daily-limit">Maximum study time per day</label>
-        <input id="daily-limit" name="maxStudyMinutesPerDay" type="number" min="25" max="720" value="${preferences.maxStudyMinutesPerDay}" />
+        <input id="daily-limit" name="maxStudyMinutesPerDay" type="number" min="25" max="720" value="${preferences.maxStudyMinutesPerDay}">
         <p class="field-error" id="daily-limit-error"></p>
       </div>
       <p class="field-error form-error" id="preferences-form-error"></p>

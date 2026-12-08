@@ -142,7 +142,7 @@ export function renderTasksPage() {
           <label for="task-search">Search tasks</label>
           <div class="task-search__input">
             <i data-lucide="search" aria-hidden="true"></i>
-            <input id="task-search" type="search" aria-label="Search tasks by title, course, or description" placeholder="Search title, course, or description" value="${escapeHtml(filters.search)}" />
+            <input id="task-search" type="search" aria-label="Search tasks by title, course, or description" placeholder="Search title, course, or description" value="${escapeHtml(filters.search)}">
           </div>
         </div>
         <div class="task-filter">
@@ -251,13 +251,13 @@ function taskForm(task = null) {
     <form id="task-form" novalidate>
       <div class="form-field">
         <label for="task-title">Task title <span aria-hidden="true">*</span></label>
-                <input id="task-title" name="title" type="text" maxlength="100" required value="${escapeHtml(task?.title || "")}" aria-describedby="title-error" />
+                <input id="task-title" name="title" type="text" maxlength="100" required value="${escapeHtml(task?.title || "")}" aria-describedby="title-error">
         <p class="field-error" id="title-error"></p>
       </div>
       <div class="form-grid">
         <div class="form-field">
           <label for="task-course">Course</label>
-          <input id="task-course" name="course" type="text" value="${escapeHtml(task?.course || "")}" />
+          <input id="task-course" name="course" type="text" value="${escapeHtml(task?.course || "")}">
         </div>
         <div class="form-field">
           <label for="task-priority">Priority</label>
@@ -275,18 +275,18 @@ function taskForm(task = null) {
       <div class="form-grid">
         <div class="form-field">
           <label for="task-due-date">Due date</label>
-          <input id="task-due-date" name="dueDate" type="date" value="${escapeHtml(task?.dueDate || "")}" />
+          <input id="task-due-date" name="dueDate" type="date" value="${escapeHtml(task?.dueDate || "")}">
         </div>
         <div class="form-field">
           <label for="task-due-time">Due time</label>
-          <input id="task-due-time" name="dueTime" type="time" value="${escapeHtml(task?.dueTime || "")}" ${task?.dueDate ? "" : "disabled"} aria-describedby="due-time-error" />
+          <input id="task-due-time" name="dueTime" type="time" value="${escapeHtml(task?.dueTime || "")}" ${task?.dueDate ? "" : "disabled"} aria-describedby="due-time-error">
           <p class="field-error" id="due-time-error"></p>
         </div>
       </div>
       <div class="form-grid">
         <div class="form-field">
           <label for="task-effort">Estimated effort (minutes)</label>
-          <input id="task-effort" name="estimatedMinutes" type="number" min="5" max="600" value="${task?.estimatedMinutes || 60}" aria-describedby="effort-error" />
+          <input id="task-effort" name="estimatedMinutes" type="number" min="5" max="600" value="${task?.estimatedMinutes || 60}" aria-describedby="effort-error">
           <p class="field-error" id="effort-error"></p>
         </div>
         <div class="form-field">

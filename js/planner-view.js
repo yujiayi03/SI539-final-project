@@ -578,23 +578,23 @@ function sessionForm(session = null) {
       </div>
       <div class="form-field" id="session-title-field" ${selectedTaskId ? "hidden" : ""}>
         <label for="session-title">Title <span aria-hidden="true">*</span></label>
-        <input id="session-title" name="title" type="text" maxlength="100" value="${escapeHtml(session?.title || "")}" aria-describedby="session-title-error" />
+        <input id="session-title" name="title" type="text" maxlength="100" value="${escapeHtml(session?.title || "")}" aria-describedby="session-title-error">
         <p class="field-error" id="session-title-error"></p>
       </div>
       <div class="form-grid">
         <div class="form-field">
           <label for="session-date">Date <span aria-hidden="true">*</span></label>
-          <input id="session-date" name="date" type="date" required value="${escapeHtml(session?.date || mobileSelectedDate)}" aria-describedby="session-date-error" />
+          <input id="session-date" name="date" type="date" required value="${escapeHtml(session?.date || mobileSelectedDate)}" aria-describedby="session-date-error">
           <p class="field-error" id="session-date-error"></p>
         </div>
         <div class="form-grid planner-time-grid">
           <div class="form-field">
             <label for="session-start">Start time <span aria-hidden="true">*</span></label>
-            <input id="session-start" name="startTime" type="time" required value="${escapeHtml(session?.startTime || "09:00")}" aria-describedby="session-time-error" />
+            <input id="session-start" name="startTime" type="time" required value="${escapeHtml(session?.startTime || "09:00")}" aria-describedby="session-time-error">
           </div>
           <div class="form-field">
             <label for="session-end">End time <span aria-hidden="true">*</span></label>
-            <input id="session-end" name="endTime" type="time" required value="${escapeHtml(session?.endTime || "10:00")}" aria-describedby="session-time-error" />
+            <input id="session-end" name="endTime" type="time" required value="${escapeHtml(session?.endTime || "10:00")}" aria-describedby="session-time-error">
           </div>
         </div>
       </div>
@@ -668,28 +668,15 @@ export function openSessionForm(sessionId = null, date = null) {
 
   form.querySelector("[data-session-delete]")?.addEventListener("click", (event) => {
     const sessionId = event.currentTarget.dataset.sessionDelete;
-    openModal("Delete study session", `
-      <p>Delete this study session? This action cannot be undone.</p>
-      <div class="modal-actions">
-        <button class="button button--secondary" type="button" data-modal-close>Cancel</button>
-        <button class="button button--destructive" type="button" data-confirm-session-delete="${escapeHtml(sessionId)}">Delete session</button>
-      </div>
-    `);
+    const result = deleteSession(sessionId);
+    if (result.ok) {
+      document.querySelector("#app-modal").close();
+      renderPlannerPage();
+      showToast("Study session deleted.");
+    } else {
+      showToast(result.errors.form || "Study session could not be deleted.", "error");
+    }
   });
-
-  const confirmDeleteHandler = () => {
-    document.querySelector("[data-confirm-session-delete]")?.addEventListener("click", (event) => {
-      const result = deleteSession(event.currentTarget.dataset.confirmSessionDelete);
-      if (result.ok) {
-        document.querySelector("#app-modal").close();
-        renderPlannerPage();
-        showToast("Study session deleted.");
-      } else {
-        showToast(result.errors.form || "Study session could not be deleted.", "error");
-      }
-    });
-  };
-  confirmDeleteHandler();
 
   if (taskSelect.value) syncLinkedTitle();
 }

@@ -1,0 +1,397 @@
+.topbar .topbar__menu {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .app-shell .sidebar {
+    width: var(--sidebar-collapsed);
+  }
+
+  .app-shell .main-column {
+    margin-left: var(--sidebar-collapsed);
+  }
+
+  .app-shell .brand__text,
+  .app-shell .sidebar__section-label,
+  .app-shell .nav-link span,
+  .app-shell .profile-card__text,
+  .app-shell .profile-card__chevron {
+    display: none;
+  }
+
+  .app-shell .sidebar__brand {
+    padding: 0 var(--space-3);
+  }
+
+  .app-shell .brand {
+    flex: 0 0 36px;
+  }
+
+  .app-shell .sidebar__nav {
+    align-items: center;
+    padding-inline: var(--space-2);
+  }
+
+  .app-shell .nav-link {
+    width: 48px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .app-shell .profile-card {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    justify-content: center;
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  .sidebar__collapse {
+    display: none;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid,
+  .placeholder-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .task-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .task-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .task-search {
+    grid-column: 1 / -1;
+  }
+
+  .week-calendar-scroll {
+    max-height: calc(100vh - 200px);
+  }
+
+  .week-calendar {
+    min-width: 1120px;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell .sidebar {
+    width: min(280px, calc(100vw - 48px));
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .app-shell .main-column {
+    margin-left: 0;
+  }
+
+  .app-shell.drawer-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .app-shell .brand__text,
+  .app-shell .sidebar__section-label,
+  .app-shell .nav-link span,
+  .app-shell .profile-card__text,
+  .app-shell .profile-card__chevron {
+    display: flex;
+  }
+
+  .app-shell .brand {
+    flex: 1;
+  }
+
+  .app-shell .sidebar__brand {
+    padding: 0 var(--space-4);
+  }
+
+  .app-shell .sidebar__nav {
+    align-items: stretch;
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .app-shell .nav-link {
+    width: 100%;
+    justify-content: flex-start;
+    padding-inline: var(--space-3);
+  }
+
+  .app-shell .profile-card {
+    width: calc(100% - 24px);
+    height: auto;
+    min-height: 68px;
+    justify-content: flex-start;
+    margin-inline: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .sidebar__collapse {
+    display: grid;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    display: block;
+    background: rgba(37, 34, 58, 0.35);
+  }
+
+  .sidebar-backdrop[hidden] {
+    display: none;
+  }
+
+  .topbar {
+    padding: 0 var(--space-4);
+  }
+
+  .topbar .topbar__menu {
+    display: inline-grid;
+  }
+
+  .topbar__title {
+    font-size: 20px;
+  }
+
+  .topbar__breadcrumb,
+  .topbar__date {
+    display: none;
+  }
+
+  .topbar__profile {
+    display: none;
+  }
+
+  .main-content {
+    padding: var(--space-4);
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .stat-card {
+    min-height: 108px;
+    padding: var(--space-4);
+  }
+
+  .stat-card__value {
+    font-size: 24px;
+  }
+
+  .dashboard-grid,
+  .placeholder-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .task-card,
+  .schedule-card {
+    padding: var(--space-4);
+  }
+
+  .toast-region {
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .tasks-page-header {
+    align-items: flex-start;
+  }
+
+  .tasks-page-header .button {
+    min-width: 112px;
+  }
+
+  .task-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .task-summary-card {
+    min-height: 72px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .task-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .task-search {
+    grid-column: 1 / -1;
+  }
+
+  .task-management-card {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .task-management-card__title-row {
+    align-items: flex-start;
+  }
+
+  .task-management-card__actions {
+    grid-column: 2;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .planner-page-header {
+    align-items: flex-start;
+  }
+
+  .planner-page-header .button {
+    min-width: 112px;
+  }
+
+  .planner-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .planner-toolbar__range {
+    font-size: 13px;
+  }
+
+  .planner-time-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-assistant {
+    padding: var(--space-4);
+  }
+
+  .study-assistant__header {
+    flex-direction: column;
+  }
+
+  .study-assistant__actions {
+    width: 100%;
+  }
+
+  .study-assistant__actions .button {
+    flex: 1;
+  }
+
+  .assistant-results-header {
+    flex-direction: column;
+  }
+
+  .assistant-results-header .button {
+    width: 100%;
+  }
+
+  .suggestion-card {
+    grid-template-columns: 1fr;
+  }
+
+  .suggestion-card__actions {
+    justify-content: space-between;
+  }
+
+  .suggestion-card__actions .button {
+    flex: 1;
+  }
+
+  .availability-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .planner-export-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .planner-export-actions .button {
+    flex: 1;
+  }
+
+  .connected-calendars__header {
+    align-items: flex-start;
+  }
+
+  .connected-calendars__header .button {
+    min-width: 130px;
+  }
+
+  .calendar-source {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .calendar-source__controls {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+
+  .availability-toggle {
+    grid-column: 1 / -1;
+  }
+
+  .study-assistant__header,
+  .assistant-results-header {
+    align-items: flex-start;
+  }
+
+  .study-assistant__actions {
+    flex-wrap: wrap;
+  }
+
+  .workload-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .task-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .task-search {
+    grid-column: auto;
+  }
+
+  .task-management-card__title-row {
+    display: grid;
+  }
+
+  .task-management-card__badges {
+    flex-wrap: wrap;
+  }
+
+  .task-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .task-row .badge {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

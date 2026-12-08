@@ -1,0 +1,8 @@
+.instructions/
+*.md
+!README.md
+node_modules/
+data/
+.env
+*.log
+.DS_Store

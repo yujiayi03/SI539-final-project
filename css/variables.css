@@ -1,0 +1,46 @@
+:root {
+  --font-main: "Nunito Sans", sans-serif;
+
+  --color-primary: #7655e8;
+  --color-primary-hover: #6240d5;
+  --color-primary-light: #f0ebff;
+  --color-primary-dark: #35216d;
+
+  --color-coral: #fb7185;
+  --color-orange: #fb923c;
+  --color-blue: #60a5fa;
+  --color-mint: #34d399;
+
+  --color-background: #f7f6fb;
+  --color-surface: #ffffff;
+  --color-border: #e9e6f0;
+
+  --color-text: #25223a;
+  --color-text-secondary: #77718b;
+  --color-text-muted: #9692a4;
+
+  --color-success: #047857;
+  --color-warning: #b45309;
+  --color-danger: #be123c;
+  --color-info: #1d4ed8;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --sidebar-width: 232px;
+  --sidebar-collapsed: 72px;
+  --topbar-height: 64px;
+
+  --shadow-card: 0 2px 8px rgba(37, 34, 58, 0.04);
+  --shadow-popover: 0 8px 28px rgba(37, 34, 58, 0.12);
+}

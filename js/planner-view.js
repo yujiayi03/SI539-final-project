@@ -88,8 +88,8 @@ function formatDayHeading(date) {
   return date.toLocaleDateString("en-US", { weekday: "short" });
 }
 
-const HOUR_HEIGHT = 64;
-const FIRST_MINUTE = 0;
+const HOUR_HEIGHT = 48;
+const FIRST_MINUTE = 6 * 60;
 const LAST_MINUTE = 24 * 60;
 
 function getMonthStart(date) {
@@ -105,9 +105,9 @@ function renderDesktopCalendar() {
   const today = toLocalDateString(new Date());
   const hourHeight = HOUR_HEIGHT;
   const visibleStart = FIRST_MINUTE;
-  const visibleEnd = LAST_MINUTE - 1;
+  const visibleEnd = LAST_MINUTE;
   const gridHeight = ((visibleEnd - visibleStart) / 60) * hourHeight;
-  const hours = Array.from({ length: 24 }, (_, index) => index);
+  const hours = Array.from({ length: 19 }, (_, index) => index + FIRST_MINUTE / 60);
   const externalEvents = getEvents();
 
   return `
@@ -128,7 +128,7 @@ function renderDesktopCalendar() {
         }).join("")}
         <div class="week-calendar__time-grid" style="height:${gridHeight}px">
           ${hours.map((hour) => `
-            <div class="week-calendar__time-label" style="top:${hour * hourHeight}px">${new Date(2000, 0, 1, hour).toLocaleTimeString("en-US", { hour: "numeric" })}</div>
+            <div class="week-calendar__time-label" style="top:${(hour - FIRST_MINUTE / 60) * hourHeight}px">${new Date(2000, 0, 1, hour).toLocaleTimeString("en-US", { hour: "numeric" })}</div>
           `).join("")}
         </div>
         ${weekDates.map((date) => {
@@ -137,26 +137,28 @@ function renderDesktopCalendar() {
           const dayExternalEvents = externalEvents.filter((event) => getExternalInterval(event, dateString));
           return `
             <div class="week-calendar__day-grid${dateString === today ? " week-calendar__day-grid--today" : ""}" style="height:${gridHeight}px" data-calendar-date="${dateString}">
-              ${hours.map((hour) => `<div class="week-calendar__hour-line" style="top:${hour * hourHeight}px"></div>`).join("")}
+              ${hours.map((hour) => `<div class="week-calendar__hour-line" style="top:${(hour - FIRST_MINUTE / 60) * hourHeight}px"></div>`).join("")}
               ${dayExternalEvents.map((event) => {
                 const source = getSources().find((item) => item.id === event.sourceId);
                 if (event.allDay) {
                   return `<button class="calendar-external-event calendar-external-event--all-day" type="button" data-external-event-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(event.title)}, all-day external event"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml(source?.name || "External calendar")} · All day</span></button>`;
                 }
                 const [start, end] = getExternalInterval(event, dateString);
+                if (end <= visibleStart || start >= visibleEnd) return "";
                 const clampedStart = Math.max(visibleStart, Math.min(visibleEnd, start));
-                const clampedEnd = Math.max(clampedStart + 30, Math.min(visibleEnd, end));
+                const clampedEnd = Math.max(clampedStart, Math.min(visibleEnd, end));
                 const top = ((clampedStart - visibleStart) / 60) * hourHeight;
-                const height = Math.max(38, ((clampedEnd - clampedStart) / 60) * hourHeight);
+                const height = Math.max(1, ((clampedEnd - clampedStart) / 60) * hourHeight);
                 return `<button class="calendar-external-event" type="button" data-external-event-id="${escapeHtml(event.id)}" style="top:${top}px;height:${height}px" aria-label="${escapeHtml(event.title)}, ${escapeHtml(formatCalendarTime(getExternalInterval(event, dateString)[0]))} to ${escapeHtml(formatCalendarTime(end))}"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml(source?.name || "External calendar")}</span></button>`;
               }).join("")}
               ${sessions.map((session) => {
                 const start = timeToMinutes(session.startTime);
                 const end = timeToMinutes(session.endTime);
+                if (end <= visibleStart || start >= visibleEnd) return "";
                 const clampedStart = Math.max(visibleStart, Math.min(visibleEnd, start));
-                const clampedEnd = Math.max(clampedStart + 30, Math.min(visibleEnd, end));
+                const clampedEnd = Math.max(clampedStart, Math.min(visibleEnd, end));
                 const top = ((clampedStart - visibleStart) / 60) * hourHeight;
-                const height = Math.max(38, ((clampedEnd - clampedStart) / 60) * hourHeight);
+                const height = Math.max(1, ((clampedEnd - clampedStart) / 60) * hourHeight);
                 const display = getSessionDisplay(session);
                 return `
                   <button class="calendar-session${display.linked ? " calendar-session--linked" : ""}" type="button"
@@ -319,7 +321,7 @@ export function renderPlannerPage() {
     mobileSelectedDate = toLocalDateString(selectedMonday);
   }
   const previousScroll = mainContent.querySelector(".week-calendar-scroll");
-  const scrollTop = previousScroll?.scrollTop ?? (6 * HOUR_HEIGHT);
+  const scrollTop = previousScroll?.scrollTop ?? 0;
   const scrollLeft = previousScroll?.scrollLeft ?? 0;
 
   mainContent.innerHTML = `
@@ -466,7 +468,7 @@ function bindSessionDragging() {
   draggingController = new AbortController();
   const { signal } = draggingController;
   const visibleStart = FIRST_MINUTE;
-  const visibleEnd = LAST_MINUTE - 1;
+  const visibleEnd = LAST_MINUTE;
   let drag = null;
 
   calendar.addEventListener("pointerdown", (event) => {

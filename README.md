@@ -1,54 +1,39 @@
 # Student Life Planner
 
-A static, accessible academic productivity application for college students. It runs entirely in the browser and can be deployed on GitHub Pages. Tasks, sessions, preferences, and imported calendar data are stored in the current browser's LocalStorage.
+Student Life Planner is a browser-based academic planner for organizing assignments, scheduling study sessions, and planning around calendar events. It uses vanilla JavaScript modules, HTML, and CSS; no application backend is required. Planner data stays in the browser's LocalStorage.
+
+## Features
+
+- Create, edit, complete, filter, search, and sort tasks.
+- Schedule study sessions linked to tasks or as independent sessions, and edit or drag sessions in the weekly planner.
+- View the calendar by week or month, with a mobile-friendly agenda.
+- Generate explainable study suggestions based on task deadlines, availability preferences, and calendar conflicts.
+- Import `.ics` calendar files from Canvas or other calendar apps. Imported events are read-only.
+- Export study sessions as `.ics` and export or restore planner data as JSON.
+- Reset locally stored planner data from Settings after confirmation.
 
 ## Run locally
 
-From the project root, start any static server. For example:
+Requires Python 3. Start the static server from the project root:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000` in a browser.
+Open <http://localhost:8000> in your browser. You can also use any static file server that serves the project root; the app uses ES modules and should not be opened directly as a `file:` URL.
 
-## Project structure
+## Data and privacy
 
-- `css/variables.css` — centralized design tokens
-- `css/base.css` — reset, typography, and global states
-- `css/layout.css` — sidebar, topbar, and main application layout
-- `css/components.css` — reusable buttons, cards, badges, dialogs, and feedback styles
-- `css/responsive.css` — desktop, tablet, and mobile adaptations
-- `js/app.js` — page rendering and application interactions
-- `js/navigation.js` — routing, active state, sidebar collapse, and mobile drawer
-- `js/components.js` — reusable component render and feedback helpers
+Tasks, study sessions, preferences, and imported calendar data are stored in LocalStorage for the current browser and origin. They do not sync between browsers or devices. Use Settings to export a JSON backup before clearing data or changing browsers. Imported calendar events are read-only; only study sessions created in the planner can be edited or moved.
 
-## Phase 1 scope
+## Deployment
 
-This implementation provides the shared design system, application shell, responsive navigation, placeholder Dashboard/My Tasks/Weekly Planner views, and reusable component foundations. Assignment CRUD, local data persistence, and the complete calendar are intentionally left for later phases.
+The site is deployed as a static GitHub Pages site from the `main` branch using the workflow in `.github/workflows/pages.yml`. Pushes to `main` trigger deployment.
 
-## Phase 2 scope
+## Project layout
 
-My Tasks now supports persistent task CRUD through LocalStorage, combined search and filters, sorting, grouped due-date sections, complete/reopen actions, validation, delete confirmation, and Dashboard task metrics. Weekly Planner scheduling is still intentionally left for a later phase.
-
-## Phase 3 scope
-
-The Weekly Planner now supports persistent study sessions in `student-life-planner.sessions.v1`, linked and independent sessions, week and day navigation, desktop seven-day calendar rendering, and mobile agenda rendering. Sessions remain linked to current task information and convert to independent sessions if their associated task is deleted.
-
-## Phase 4 scope
-
-The Smart Study Assistant now provides rule-based weekly scheduling, persistent study preferences, explainable task suggestions, individual and batch acceptance, dismissal, workload summaries, and existing-session conflict warnings. Suggestions remain separate until explicitly accepted.
-
-## Phase 5 scope
-
-Use **Import Calendar** to upload an `.ics` file from Canvas or another calendar app. Imported events are read-only and can be included when generating study plans. Click a study session you created to edit it. You can also export study sessions as `.ics` files.
-
-**Settings** lets you export or restore a JSON backup, or select **Reset All Data** to clear planner data from the current browser after confirming. Export a backup first if you want to keep a copy.
-
-### Run locally
-
-```bash
-python -m http.server 8000
-```
-
-Open `http://localhost:8000`.
+- `index.html` - application shell and entry point.
+- `css/` - design tokens, global styles, layout, components, and responsive rules.
+- `js/` - task and session management, calendar rendering and import/export, scheduling, backups, and navigation.
+- `vendor/` - locally bundled iCalendar parsing library and its license.
+- `.github/workflows/pages.yml` - GitHub Pages deployment workflow.

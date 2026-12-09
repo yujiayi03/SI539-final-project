@@ -67,7 +67,7 @@ export function exportLocalSessions(scope, startDate) {
       `DTSTAMP:${now}`,
       `DTSTART:${toUtcIcs(session.date, session.startTime)}`,
       `DTEND:${toUtcIcs(session.date, session.endTime)}`,
-      `SUMMARY:${escapeText(session.title || "Study session")}`,
+      `SUMMARY:${escapeText(session.customTitle || session.title || "Study session")}`,
       `DESCRIPTION:${escapeText(session.notes || "Student Life Planner study session")}`
     );
     lines.push("END:VEVENT");

@@ -22,6 +22,7 @@ function normalizeStoredSession(session) {
     id: typeof session.id === "string" && session.id ? session.id : generateId(),
     taskId: normalizeOptional(session.taskId),
     title: typeof session.title === "string" ? session.title.trim() : "",
+    customTitle: normalizeOptional(session.customTitle),
     date: normalizeOptional(session.date),
     startTime: normalizeOptional(session.startTime),
     endTime: normalizeOptional(session.endTime),
@@ -127,6 +128,7 @@ export function createSession(sessionData) {
     id: generateId(),
     taskId,
     title: taskId ? normalizeOptional(sessionData.title) : sessionData.title.trim(),
+    customTitle: taskId ? normalizeOptional(sessionData.customTitle) : null,
     date: normalizeOptional(sessionData.date),
     startTime: normalizeOptional(sessionData.startTime),
     endTime: normalizeOptional(sessionData.endTime),
@@ -162,6 +164,7 @@ export function updateSession(id, updates) {
     ...sessions[index],
     taskId,
     title: taskId ? normalizeOptional(merged.title) : merged.title.trim(),
+    customTitle: taskId ? normalizeOptional(merged.customTitle) : null,
     date: normalizeOptional(merged.date),
     startTime: normalizeOptional(merged.startTime),
     endTime: normalizeOptional(merged.endTime),
@@ -242,6 +245,8 @@ export function reconcileDeletedTaskLinks(activeTaskIds) {
     return {
       ...session,
       taskId: null,
+      title: session.customTitle || session.title,
+      customTitle: null,
       updatedAt: new Date().toISOString(),
     };
   });

@@ -27,7 +27,7 @@ import {
   renderConnectedCalendars,
   bindCalendarConnectionEvents,
 } from "./calendar-import-view.js";
-import { getSources, getEvents } from "./external-calendar-store.js";
+import { getSources, getEvents, getCalendarSourceHues } from "./external-calendar-store.js";
 import { exportLocalSessions } from "./calendar-export.js";
 import { openExternalEventDetails } from "./calendar-import-view.js";
 import { getExternalInterval } from "./external-event-time.js";
@@ -71,14 +71,14 @@ function getSessionDisplay(session) {
     const task = getTaskById(session.taskId);
     if (task) {
       return {
-        title: task.title,
+        title: session.customTitle || task.title,
         course: task.course,
         linked: true,
       };
     }
   }
   return {
-    title: session.title,
+    title: session.customTitle || session.title,
     course: null,
     linked: Boolean(session.taskId),
   };
@@ -109,6 +109,8 @@ function renderDesktopCalendar() {
   const gridHeight = ((visibleEnd - visibleStart) / 60) * hourHeight;
   const hours = Array.from({ length: 19 }, (_, index) => index + FIRST_MINUTE / 60);
   const externalEvents = getEvents();
+  const sources = new Map(getSources().map((source) => [source.id, source]));
+  const sourceHues = getCalendarSourceHues([...sources.values()]);
 
   return `
     <div class="week-calendar-scroll">
@@ -139,9 +141,10 @@ function renderDesktopCalendar() {
             <div class="week-calendar__day-grid${dateString === today ? " week-calendar__day-grid--today" : ""}" style="height:${gridHeight}px" data-calendar-date="${dateString}">
               ${hours.map((hour) => `<div class="week-calendar__hour-line" style="top:${(hour - FIRST_MINUTE / 60) * hourHeight}px"></div>`).join("")}
               ${dayExternalEvents.map((event) => {
-                const source = getSources().find((item) => item.id === event.sourceId);
+                const source = sources.get(event.sourceId);
+                const color = `--calendar-source-hue:${sourceHues.get(event.sourceId) ?? 205}`;
                 if (event.allDay) {
-                  return `<button class="calendar-external-event calendar-external-event--all-day" type="button" data-external-event-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(event.title)}, all-day external event"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml(source?.name || "External calendar")} · All day</span></button>`;
+                  return `<button class="calendar-external-event calendar-external-event--all-day" style="${color}" type="button" data-external-event-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(event.title)}, all-day external event"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml(source?.name || "External calendar")} · All day</span></button>`;
                 }
                 const [start, end] = getExternalInterval(event, dateString);
                 if (end <= visibleStart || start >= visibleEnd) return "";
@@ -149,7 +152,7 @@ function renderDesktopCalendar() {
                 const clampedEnd = Math.max(clampedStart, Math.min(visibleEnd, end));
                 const top = ((clampedStart - visibleStart) / 60) * hourHeight;
                 const height = Math.max(1, ((clampedEnd - clampedStart) / 60) * hourHeight);
-                return `<button class="calendar-external-event" type="button" data-external-event-id="${escapeHtml(event.id)}" style="top:${top}px;height:${height}px" aria-label="${escapeHtml(event.title)}, ${escapeHtml(formatCalendarTime(getExternalInterval(event, dateString)[0]))} to ${escapeHtml(formatCalendarTime(end))}"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml(source?.name || "External calendar")}</span></button>`;
+                return `<button class="calendar-external-event" type="button" data-external-event-id="${escapeHtml(event.id)}" style="${color};top:${top}px;height:${height}px" aria-label="${escapeHtml(event.title)}, ${escapeHtml(formatCalendarTime(getExternalInterval(event, dateString)[0]))} to ${escapeHtml(formatCalendarTime(end))}"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml(source?.name || "External calendar")}</span></button>`;
               }).join("")}
               ${sessions.map((session) => {
                 const start = timeToMinutes(session.startTime);
@@ -161,13 +164,15 @@ function renderDesktopCalendar() {
                 const height = Math.max(1, ((clampedEnd - clampedStart) / 60) * hourHeight);
                 const display = getSessionDisplay(session);
                 return `
-                  <button class="calendar-session${display.linked ? " calendar-session--linked" : ""}" type="button"
+                  <button class="calendar-session${display.linked ? " calendar-session--linked" : ""}${height < 28 ? " calendar-session--compact" : ""}" type="button"
                     data-planner-action="edit" data-session-id="${escapeHtml(session.id)}"
                     style="top:${top}px;height:${height}px"
                     aria-label="Edit ${escapeHtml(display.title)}, ${escapeHtml(formatTime(session.startTime))} to ${escapeHtml(formatTime(session.endTime))}">
                     <strong>${escapeHtml(display.title)}</strong>
                     <span>${escapeHtml(formatTime(session.startTime))}–${escapeHtml(formatTime(session.endTime))}</span>
                     ${display.course ? `<span class="calendar-session__course">${escapeHtml(display.course)}</span>` : ""}
+                    <span class="calendar-session__resize calendar-session__resize--start" data-resize-edge="start" aria-hidden="true"></span>
+                    <span class="calendar-session__resize calendar-session__resize--end" data-resize-edge="end" aria-hidden="true"></span>
                   </button>
                 `;
               }).join("")}
@@ -187,6 +192,7 @@ function getMonthDates() {
 function renderMonthCalendar() {
   const dates = getMonthDates();
   const externalEvents = getEvents();
+  const sourceHues = getCalendarSourceHues(getSources());
   const weekdayLabels = getWeekDates(getMonday(selectedMonth)).map((date) =>
     date.toLocaleDateString("en-US", { weekday: "short" })
   );
@@ -219,7 +225,7 @@ function renderMonthCalendar() {
                   return `<button class="month-calendar__event month-calendar__event--session" type="button" data-planner-action="edit" data-session-id="${escapeHtml(entry.session.id)}" title="${escapeHtml(display.title)}">${escapeHtml(formatTime(entry.session.startTime))} ${escapeHtml(display.title)}</button>`;
                 }
                 const event = entry.event;
-                return `<button class="month-calendar__event month-calendar__event--external" type="button" data-external-event-id="${escapeHtml(event.id)}" title="${escapeHtml(event.title)}">${event.allDay ? "All day" : escapeHtml(formatCalendarTime(getExternalInterval(event, dateString)[0]))} ${escapeHtml(event.title)}</button>`;
+                return `<button class="month-calendar__event month-calendar__event--external" style="--calendar-source-hue:${sourceHues.get(event.sourceId) ?? 205}" type="button" data-external-event-id="${escapeHtml(event.id)}" title="${escapeHtml(event.title)}">${event.allDay ? "All day" : escapeHtml(formatCalendarTime(getExternalInterval(event, dateString)[0]))} ${escapeHtml(event.title)}</button>`;
               }).join("")}
               ${entries.length > 3 ? `<button class="month-calendar__more" type="button" data-planner-action="open-week" data-date="${dateString}">+${entries.length - 3} more</button>` : ""}
             </div>
@@ -239,6 +245,8 @@ function renderMobileCalendar() {
   const selectedDate = weekDates.find((date) => toLocalDateString(date) === mobileSelectedDate) || weekDates[0];
   const sessions = getSessionsForDate(mobileSelectedDate);
   const externalEvents = getEvents().filter((event) => getExternalInterval(event, mobileSelectedDate));
+  const sources = new Map(getSources().map((source) => [source.id, source]));
+  const sourceHues = getCalendarSourceHues([...sources.values()]);
   const today = toLocalDateString(new Date());
 
   return `
@@ -271,9 +279,9 @@ function renderMobileCalendar() {
       ${sessions.length || externalEvents.length ? `
         <div class="mobile-agenda__list">
           ${externalEvents.map((event) => {
-            const source = getSources().find((item) => item.id === event.sourceId);
+            const source = sources.get(event.sourceId);
             return `
-              <button class="mobile-agenda__session mobile-agenda__session--external"
+              <button class="mobile-agenda__session mobile-agenda__session--external" style="--calendar-source-hue:${sourceHues.get(event.sourceId) ?? 205}"
                 type="button" data-external-event-id="${escapeHtml(event.id)}">
                 <time>${event.allDay ? "All day" : escapeHtml(formatCalendarTime(getExternalInterval(event, mobileSelectedDate)[0]))}</time>
                 <div>
@@ -354,7 +362,7 @@ export function renderPlannerPage() {
           <button class="button button--secondary" type="button" data-planner-action="export-future">Export Future</button>
         </div>
       </div>
-      <p class="planner-drag-hint"${calendarView !== "week" || viewportMode === "mobile" ? " hidden" : ""}>Drag a study session to change its date or time. Imported calendar events are read-only.</p>
+      <p class="planner-drag-hint"${calendarView !== "week" || viewportMode === "mobile" ? " hidden" : ""}>Drag a study session to move it, or drag its top or bottom handle to change its duration. Imported events are read-only.</p>
       ${calendarView === "month"
         ? renderMonthCalendar()
         : viewportMode === "mobile"
@@ -468,8 +476,21 @@ function bindSessionDragging() {
   draggingController = new AbortController();
   const { signal } = draggingController;
   const visibleStart = FIRST_MINUTE;
-  const visibleEnd = LAST_MINUTE;
+  const visibleEnd = LAST_MINUTE - 1;
   let drag = null;
+
+  function getResizedTimes(interaction, pointerY) {
+    const { start, end, edge, originY } = interaction;
+    const delta = (pointerY - originY) * 60 / HOUR_HEIGHT;
+    const minimumDuration = Math.min(15, end - start);
+    if (edge === "start") {
+      const earliest = Math.min(visibleStart, start);
+      const latest = end - minimumDuration;
+      return [Math.min(latest, Math.max(earliest, Math.round((start + delta) / 15) * 15)), end];
+    }
+    const earliest = start + minimumDuration;
+    return [start, Math.min(visibleEnd, Math.max(earliest, Math.round((end + delta) / 15) * 15))];
+  }
 
   calendar.addEventListener("pointerdown", (event) => {
     const sessionButton = event.target.closest(".calendar-session[data-session-id]");
@@ -480,6 +501,9 @@ function bindSessionDragging() {
       pointerId: event.pointerId,
       session,
       element: sessionButton,
+      edge: event.target.closest("[data-resize-edge]")?.dataset.resizeEdge,
+      start: timeToMinutes(session.startTime),
+      end: timeToMinutes(session.endTime),
       originX: event.clientX,
       originY: event.clientY,
       grabOffsetY: event.clientY - sessionButton.getBoundingClientRect().top,
@@ -490,10 +514,21 @@ function bindSessionDragging() {
 
   calendar.addEventListener("pointermove", (event) => {
     if (!drag || drag.pointerId !== event.pointerId) return;
-    if (!drag.moved && Math.hypot(event.clientX - drag.originX, event.clientY - drag.originY) < 5) return;
+    const deltaX = event.clientX - drag.originX;
+    const deltaY = event.clientY - drag.originY;
+    const distance = drag.edge ? Math.abs(deltaY) : Math.hypot(deltaX, deltaY);
+    if (!drag.moved && distance < 5) return;
     drag.moved = true;
-    drag.element.classList.add("is-dragging");
-    drag.element.style.transform = `translate(${event.clientX - drag.originX}px, ${event.clientY - drag.originY}px)`;
+    if (drag.edge) {
+      const [start, end] = getResizedTimes(drag, event.clientY);
+      const clippedStart = Math.max(visibleStart, start);
+      drag.element.classList.add("is-resizing");
+      drag.element.style.top = `${(clippedStart - visibleStart) * HOUR_HEIGHT / 60}px`;
+      drag.element.style.height = `${(end - clippedStart) * HOUR_HEIGHT / 60}px`;
+    } else {
+      drag.element.classList.add("is-dragging");
+      drag.element.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+    }
     event.preventDefault();
   }, { signal });
 
@@ -506,6 +541,19 @@ function bindSessionDragging() {
     if (!currentDrag.moved) return;
 
     suppressSessionClickUntil = Date.now() + 600;
+    if (currentDrag.edge) {
+      const [start, end] = getResizedTimes(currentDrag, event.clientY);
+      if (start !== currentDrag.start || end !== currentDrag.end) {
+        const result = updateSession(currentDrag.session.id, {
+          startTime: minutesToTime(start),
+          endTime: minutesToTime(end),
+        });
+        showToast(result.ok ? "Study session duration updated." : result.errors.form || result.errors.endTime || "Study session could not be resized.", result.ok ? "success" : "error");
+      }
+      renderPlannerPage();
+      return;
+    }
+
     const target = document.elementFromPoint(event.clientX, event.clientY);
     const dayGrid = target?.closest(".week-calendar__day-grid");
     if (!dayGrid) {
@@ -576,9 +624,10 @@ function sessionForm(session = null) {
           ${tasks.map((task) => `<option value="${escapeHtml(task.id)}"${selectedTaskId === task.id ? " selected" : ""}>${escapeHtml(task.title)}${task.course ? ` — ${escapeHtml(task.course)}` : ""}</option>`).join("")}
         </select>
       </div>
-      <div class="form-field" id="session-title-field" ${selectedTaskId ? "hidden" : ""}>
-        <label for="session-title">Title <span aria-hidden="true">*</span></label>
-        <input id="session-title" name="title" type="text" maxlength="100" value="${escapeHtml(session?.title || "")}" aria-describedby="session-title-error">
+      <div class="form-field">
+        <label for="session-title">Title</label>
+        <input id="session-title" name="title" type="text" maxlength="100" value="${escapeHtml(session ? getSessionDisplay(session).title : "")}" aria-describedby="session-title-hint session-title-error">
+        <p id="session-title-hint" class="field-hint">Leave blank to use the associated task’s title.</p>
         <p class="field-error" id="session-title-error"></p>
       </div>
       <div class="form-grid">
@@ -620,20 +669,17 @@ export function openSessionForm(sessionId = null, date = null) {
   openModal(session ? "Edit study session" : "Create study session", sessionForm(session));
   const form = document.querySelector("#session-form");
   const taskSelect = form.querySelector("#session-task");
-  const titleField = form.querySelector("#session-title-field");
   const titleInput = form.querySelector("#session-title");
+  const titleHint = form.querySelector("#session-title-hint");
 
-  function syncLinkedTitle() {
-    const taskId = taskSelect.value;
-    titleField.hidden = Boolean(taskId);
-    if (taskId) {
-      const task = getTaskById(taskId);
-      titleInput.value = task?.title || "";
-      document.querySelector("#session-title-error").textContent = "";
-    }
+  function syncTitleHint() {
+    titleHint.hidden = !taskSelect.value;
+    titleInput.placeholder = getTaskById(taskSelect.value)?.title || "";
+    titleInput.required = !taskSelect.value;
   }
 
-  taskSelect.addEventListener("change", syncLinkedTitle);
+  taskSelect.addEventListener("change", syncTitleHint);
+  syncTitleHint();
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -641,6 +687,8 @@ export function openSessionForm(sessionId = null, date = null) {
 
     if (data.taskId) {
       const task = getTaskById(data.taskId);
+      const title = data.title.trim();
+      data.customTitle = title === task?.title ? "" : title;
       data.title = task?.title || session?.title || "";
     }
 
@@ -677,6 +725,4 @@ export function openSessionForm(sessionId = null, date = null) {
       showToast(result.errors.form || "Study session could not be deleted.", "error");
     }
   });
-
-  if (taskSelect.value) syncLinkedTitle();
 }

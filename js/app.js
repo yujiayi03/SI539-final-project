@@ -94,7 +94,7 @@ function renderDashboard() {
         <div class="schedule-list">
           ${todaySessions.length ? todaySessions.map((session) => {
             const task = session.taskId ? getTaskById(session.taskId) : null;
-            const title = task?.title || session.title;
+            const title = session.customTitle || task?.title || session.title;
             const course = task?.course;
             return `
               <div class="schedule-item">

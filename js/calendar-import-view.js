@@ -1,5 +1,6 @@
 import {
   getSources,
+  getCalendarSourceHues,
   getEvents,
   updateCalendarSource,
   disconnectCalendarSource,
@@ -20,6 +21,7 @@ function escapeHtml(value) {
 
 export function renderConnectedCalendars() {
   const sources = getSources();
+  const sourceHues = getCalendarSourceHues(sources);
   return `
     <section class="connected-calendars card" aria-labelledby="connected-calendars-heading">
       <div class="connected-calendars__header">
@@ -34,7 +36,7 @@ export function renderConnectedCalendars() {
       ${sources.length ? `
         <div class="calendar-source-list">
           ${sources.map((source) => `
-            <article class="calendar-source">
+            <article class="calendar-source" style="--calendar-source-hue:${sourceHues.get(source.id)}">
               <span class="calendar-source__icon" aria-hidden="true"><i data-lucide="${source.type === "canvas" ? "graduation-cap" : "calendar"}"></i></span>
               <div class="calendar-source__body">
                 <div class="calendar-source__title"><strong>${escapeHtml(source.name)}</strong></div>

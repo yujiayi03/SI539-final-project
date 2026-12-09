@@ -21,6 +21,10 @@ export function getSources() {
   return getCalendarImports();
 }
 
+export function getCalendarSourceHues(sources) {
+  return new Map(sources.map((source, index) => [source.id, (205 + index * 137.508) % 360]));
+}
+
 export function getEvents() {
   const visibleIds = new Set(getSources().filter((source) => source.visible).map((source) => source.id));
   return getExternalEvents().filter((event) => visibleIds.has(event.sourceId));

@@ -5,8 +5,8 @@ Student Life Planner is a browser-based academic planner for organizing assignme
 ## Features
 
 - Create, edit, complete, filter, search, and sort tasks.
-- Schedule study sessions linked to tasks or as independent sessions, and edit or drag sessions in the weekly planner.
-- View the calendar by week or month, with a mobile-friendly agenda.
+- Schedule independent or task-linked study sessions. Edit a session’s title without changing the linked task. In the weekly grid, drag a session to move it or drag its top or bottom handle to adjust its duration.
+- View the calendar by week or month, with a mobile-friendly agenda. Each imported calendar has a distinct color that matches its icon in the Imported Calendars list.
 - Generate explainable study suggestions based on task deadlines, availability preferences, and calendar conflicts.
 - Import `.ics` calendar files from Canvas or other calendar apps. Imported events are read-only.
 - Export study sessions as `.ics` and export or restore planner data as JSON.

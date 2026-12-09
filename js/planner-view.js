@@ -27,7 +27,7 @@ import {
   renderConnectedCalendars,
   bindCalendarConnectionEvents,
 } from "./calendar-import-view.js";
-import { getSources, getEvents, getCalendarSourceHues } from "./external-calendar-store.js";
+import { getSources, getEvents, getCalendarSourceStyles } from "./external-calendar-store.js";
 import { exportLocalSessions } from "./calendar-export.js";
 import { openExternalEventDetails } from "./calendar-import-view.js";
 import { getExternalInterval } from "./external-event-time.js";
@@ -110,7 +110,7 @@ function renderDesktopCalendar() {
   const hours = Array.from({ length: 19 }, (_, index) => index + FIRST_MINUTE / 60);
   const externalEvents = getEvents();
   const sources = new Map(getSources().map((source) => [source.id, source]));
-  const sourceHues = getCalendarSourceHues([...sources.values()]);
+  const sourceStyles = getCalendarSourceStyles([...sources.values()]);
 
   return `
     <div class="week-calendar-scroll">
@@ -142,7 +142,7 @@ function renderDesktopCalendar() {
               ${hours.map((hour) => `<div class="week-calendar__hour-line" style="top:${(hour - FIRST_MINUTE / 60) * hourHeight}px"></div>`).join("")}
               ${dayExternalEvents.map((event) => {
                 const source = sources.get(event.sourceId);
-                const color = `--calendar-source-hue:${sourceHues.get(event.sourceId) ?? 205}`;
+                const color = sourceStyles.get(event.sourceId) ?? "";
                 if (event.allDay) {
                   return `<button class="calendar-external-event calendar-external-event--all-day" style="${color}" type="button" data-external-event-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(event.title)}, all-day external event"><strong>${escapeHtml(event.title)}</strong><span>${escapeHtml(source?.name || "External calendar")} · All day</span></button>`;
                 }
@@ -192,7 +192,7 @@ function getMonthDates() {
 function renderMonthCalendar() {
   const dates = getMonthDates();
   const externalEvents = getEvents();
-  const sourceHues = getCalendarSourceHues(getSources());
+  const sourceStyles = getCalendarSourceStyles(getSources());
   const weekdayLabels = getWeekDates(getMonday(selectedMonth)).map((date) =>
     date.toLocaleDateString("en-US", { weekday: "short" })
   );
@@ -225,7 +225,7 @@ function renderMonthCalendar() {
                   return `<button class="month-calendar__event month-calendar__event--session" type="button" data-planner-action="edit" data-session-id="${escapeHtml(entry.session.id)}" title="${escapeHtml(display.title)}">${escapeHtml(formatTime(entry.session.startTime))} ${escapeHtml(display.title)}</button>`;
                 }
                 const event = entry.event;
-                return `<button class="month-calendar__event month-calendar__event--external" style="--calendar-source-hue:${sourceHues.get(event.sourceId) ?? 205}" type="button" data-external-event-id="${escapeHtml(event.id)}" title="${escapeHtml(event.title)}">${event.allDay ? "All day" : escapeHtml(formatCalendarTime(getExternalInterval(event, dateString)[0]))} ${escapeHtml(event.title)}</button>`;
+                return `<button class="month-calendar__event month-calendar__event--external" style="${sourceStyles.get(event.sourceId) ?? ""}" type="button" data-external-event-id="${escapeHtml(event.id)}" title="${escapeHtml(event.title)}">${event.allDay ? "All day" : escapeHtml(formatCalendarTime(getExternalInterval(event, dateString)[0]))} ${escapeHtml(event.title)}</button>`;
               }).join("")}
               ${entries.length > 3 ? `<button class="month-calendar__more" type="button" data-planner-action="open-week" data-date="${dateString}">+${entries.length - 3} more</button>` : ""}
             </div>
@@ -246,7 +246,7 @@ function renderMobileCalendar() {
   const sessions = getSessionsForDate(mobileSelectedDate);
   const externalEvents = getEvents().filter((event) => getExternalInterval(event, mobileSelectedDate));
   const sources = new Map(getSources().map((source) => [source.id, source]));
-  const sourceHues = getCalendarSourceHues([...sources.values()]);
+  const sourceStyles = getCalendarSourceStyles([...sources.values()]);
   const today = toLocalDateString(new Date());
 
   return `
@@ -281,7 +281,7 @@ function renderMobileCalendar() {
           ${externalEvents.map((event) => {
             const source = sources.get(event.sourceId);
             return `
-              <button class="mobile-agenda__session mobile-agenda__session--external" style="--calendar-source-hue:${sourceHues.get(event.sourceId) ?? 205}"
+              <button class="mobile-agenda__session mobile-agenda__session--external" style="${sourceStyles.get(event.sourceId) ?? ""}"
                 type="button" data-external-event-id="${escapeHtml(event.id)}">
                 <time>${event.allDay ? "All day" : escapeHtml(formatCalendarTime(getExternalInterval(event, mobileSelectedDate)[0]))}</time>
                 <div>

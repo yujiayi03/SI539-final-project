@@ -1176,10 +1176,10 @@
 .month-calendar__event--external,
 .calendar-external-event,
 .mobile-agenda__session--external,
-.calendar-source__icon {
-  --calendar-source-accent: hsl(var(--calendar-source-hue, 205) 62% 37%);
-  --calendar-source-background: hsl(var(--calendar-source-hue, 205) 72% 92%);
-  --calendar-source-text: hsl(var(--calendar-source-hue, 205) 65% 22%);
+.calendar-source {
+  --calendar-source-accent: #7655E8;
+  --calendar-source-background: #F0EBFF;
+  --calendar-source-text: #5A3BB4;
 }
 
 .month-calendar__event--external {
@@ -1801,6 +1801,10 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: 12px;
+}
+
+.mobile-agenda__session--external :is(time, span) {
+  color: inherit;
 }
 
 .external-event-details h3 {

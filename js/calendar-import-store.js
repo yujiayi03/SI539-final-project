@@ -77,6 +77,7 @@ export function persistImportedCalendar(source, sourceEvents) {
     id: source.id,
     name: normalizeOptional(source.name) || "Imported Calendar",
     type: source.type === "canvas" ? "canvas" : "ical",
+    color: source.color || existing?.color || null,
     importedAt: existing?.importedAt || now,
     updatedAt: now,
     eventCount: sourceEvents.length,
@@ -106,6 +107,7 @@ export function updateCalendarImport(id, updates) {
     ? {
         ...item,
         ...updates,
+        color: updates.color || item.color || null,
         name: normalizeOptional(updates.name) || item.name,
         updatedAt: new Date().toISOString(),
       }

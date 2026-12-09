@@ -1,6 +1,8 @@
 import {
   getSources,
-  getCalendarSourceHues,
+  getCalendarSourceStyles,
+  CALENDAR_COLOR_PALETTE,
+  getCalendarColor,
   getEvents,
   updateCalendarSource,
   disconnectCalendarSource,
@@ -21,7 +23,7 @@ function escapeHtml(value) {
 
 export function renderConnectedCalendars() {
   const sources = getSources();
-  const sourceHues = getCalendarSourceHues(sources);
+  const sourceStyles = getCalendarSourceStyles(sources);
   return `
     <section class="connected-calendars card" aria-labelledby="connected-calendars-heading">
       <div class="connected-calendars__header">
@@ -36,7 +38,7 @@ export function renderConnectedCalendars() {
       ${sources.length ? `
         <div class="calendar-source-list">
           ${sources.map((source) => `
-            <article class="calendar-source" style="--calendar-source-hue:${sourceHues.get(source.id)}">
+            <article class="calendar-source" style="${sourceStyles.get(source.id)}">
               <span class="calendar-source__icon" aria-hidden="true"><i data-lucide="${source.type === "canvas" ? "graduation-cap" : "calendar"}"></i></span>
               <div class="calendar-source__body">
                 <div class="calendar-source__title"><strong>${escapeHtml(source.name)}</strong></div>
@@ -48,7 +50,7 @@ export function renderConnectedCalendars() {
                 <button class="icon-button" type="button" data-calendar-action="replace" data-source-id="${escapeHtml(source.id)}" aria-label="Replace ${escapeHtml(source.name)}">
                   <i data-lucide="refresh-cw"></i>
                 </button>
-                <button class="icon-button" type="button" data-calendar-action="edit" data-source-id="${escapeHtml(source.id)}" aria-label="Rename ${escapeHtml(source.name)}">
+                <button class="icon-button" type="button" data-calendar-action="edit" data-source-id="${escapeHtml(source.id)}" aria-label="Calendar settings for ${escapeHtml(source.name)}">
                   <i data-lucide="pencil"></i>
                 </button>
                 <button class="icon-button task-delete-button" type="button" data-calendar-action="remove" data-source-id="${escapeHtml(source.id)}" aria-label="Remove ${escapeHtml(source.name)}">
@@ -199,24 +201,38 @@ function openImportModal(existingId, rerender) {
 function openEditCalendar(sourceId, rerender) {
   const source = getCalendarImport(sourceId);
   if (!source) return;
+  const selectedColor = getCalendarColor(source, getSources());
   openModal("Calendar settings", `
     <form id="calendar-settings-form" novalidate>
       <div class="form-field"><label for="calendar-edit-name">Display name</label><input id="calendar-edit-name" name="name" maxlength="100" value="${escapeHtml(source.name)}"></div>
+      <div class="form-field">
+        <label for="calendar-edit-color">Calendar color</label>
+        <select id="calendar-edit-color" name="color">
+          ${CALENDAR_COLOR_PALETTE.map((color) => `<option value="${color.id}"${selectedColor === color.id ? " selected" : ""}>${color.label}</option>`).join("")}
+        </select>
+      </div>
       <label class="source-toggle"><input type="checkbox" name="visible" ${source.visible ? "checked" : ""}> Visible in planner</label>
       <label class="source-toggle"><input type="checkbox" name="includeInScheduling" ${source.includeInScheduling ? "checked" : ""}> Consider for scheduling</label>
       <label class="source-toggle"><input type="checkbox" name="allDayBlocksTime" ${source.allDayBlocksTime ? "checked" : ""}> All-day events block study time</label>
+      <p id="calendar-settings-error" class="field-error" role="status"></p>
       <div class="modal-actions"><button class="button button--secondary" type="button" data-modal-close>Cancel</button><button class="button button--primary" type="submit">Save settings</button></div>
     </form>
   `);
   document.querySelector("#calendar-settings-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
-    await updateCalendarSource(sourceId, {
-      name: data.name,
-      visible: data.visible === "on",
-      includeInScheduling: data.includeInScheduling === "on",
-      allDayBlocksTime: data.allDayBlocksTime === "on",
-    });
+    try {
+      await updateCalendarSource(sourceId, {
+        name: data.name,
+        color: data.color,
+        visible: data.visible === "on",
+        includeInScheduling: data.includeInScheduling === "on",
+        allDayBlocksTime: data.allDayBlocksTime === "on",
+      });
+    } catch (error) {
+      document.querySelector("#calendar-settings-error").textContent = error.message;
+      return;
+    }
     document.querySelector("#app-modal").close();
     rerender();
     showToast("Calendar settings saved.");
